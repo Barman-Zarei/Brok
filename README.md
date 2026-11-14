@@ -8,6 +8,7 @@
 
 A small robot that lives on your desktop, talks to you in Persian (and English and more), and can work on your
 code with explicit, auditable permissions — locally with Ollama or in the cloud with Claude / any OpenAI-compatible API.
+Brok is a product from Brok-AI organization
 
 [![CI](https://github.com/Barman-Zarei/Brok/actions/workflows/ci.yml/badge.svg?branch=brok-migration)](https://github.com/Barman-Zarei/Brok/actions/workflows/ci.yml)
 ![Status](https://img.shields.io/badge/status-alpha%200.2.0-orange)

@@ -6,7 +6,8 @@ services:
     container_name: brok-app-mac
     pull_policy: never
     env_file:
-      - .env
+      - path: .env
+        required: false   # compose >= 2.24; a missing .env is fine
 
     environment:
       - QT_QPA_PLATFORM=xcb

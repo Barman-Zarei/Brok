@@ -32,7 +32,13 @@ sys.path.insert(0, str(Path.cwd()))
 
 # Ship the package metadata so importlib.metadata.version("brok") resolves in
 # the frozen exe (used for the startup version log + update check).
-datas = copy_metadata("brok")
+try:
+    datas = copy_metadata("brok")
+except Exception as metadata_error:  # noqa: BLE001 - brok not pip-installed: build anyway
+    # `pip install -e .` first gives the frozen app a real version; without it the build must still succeed
+    # (brok/__init__.py already falls back when the metadata is missing).
+    print(f"brok.spec: no brok package metadata ({metadata_error}); run `pip install -e .` for version info")
+    datas = []
 
 # Bundled cat chars (cat.zip, classic.zip, ...). The folder was renamed
 # images/ -> chars/; support both so older tags keep building and the runtime

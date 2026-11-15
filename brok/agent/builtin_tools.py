@@ -37,6 +37,7 @@ def build_registry(
 ) -> ToolRegistry:
     ws = Workspace(root)
     reg = ToolRegistry(policy)
+    reg.scope = str(ws.root)
     state: dict[str, Any] = {"index": None}
 
     def index() -> ProjectIndex:

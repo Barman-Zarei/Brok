@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import enum
 import inspect
 import logging
@@ -35,6 +36,8 @@ class ApprovalRequest:
     risk: Risk
     summary: str
     diff: str | None = None  # BEFORE/AFTER preview for edits
+    # Set by the approval dialog when the user ticks "remember". Honoured only for MEDIUM risk (see permissions.py).
+    remember: bool = False
 
 
 class ToolError(Exception):
@@ -82,6 +85,16 @@ class ToolRegistry:
         self.policy = policy or PermissionPolicy()
         self._tools: dict[str, ToolSpec] = {}
         self.cancel_event: threading.Event | None = None  # set by AgentLoop for the duration of a run
+        self.scope = ""  # project folder; scopes saved grants and audit entries
+        self.audit: Any = None  # brok.agent.audit.AuditLog or None
+        self.grants: Any = None  # brok.agent.permissions.GrantStore or None
+
+    def _audit(self, event: str, **fields: Any) -> None:
+        if self.audit is not None:
+            try:
+                self.audit.record(event, scope=self.scope, **fields)
+            except Exception:  # noqa: BLE001 - auditing must never break a tool call
+                logger.exception("audit failed")
 
     def register(self, spec: ToolSpec) -> None:
         if spec.name in self._tools:
@@ -123,20 +136,54 @@ class ToolRegistry:
             if spec.precheck:
                 refusal = spec.precheck(arguments)
                 if refusal:
+                    self._audit("blocked", tool=name, arguments=arguments, reason=refusal, actor="system")
                     return f"ERROR: {refusal}"
             risk, confirm, why = spec.risk, spec.confirm, spec.description
             if spec.dynamic:
                 risk, confirm, why = spec.dynamic(arguments)
+            # What was shown to the user is exactly what runs: the approver gets a copy it cannot alter, and the
+            # tool is executed with its own frozen snapshot of the arguments.
+            frozen = copy.deepcopy(arguments)
             if self.policy.needs_confirmation(risk, confirm):
-                diff = spec.preview(arguments) if spec.preview else None
-                req = ApprovalRequest(name, arguments, risk, why, diff)
-                if self.policy.approver is None or not self.policy.approver(req):
-                    if self.cancel_event is not None and self.cancel_event.is_set():
-                        return "SKIPPED: not executed (run cancelled)."  # Stop pressed while the prompt was open
-                    logger.info("tool %s denied (risk=%s)", name, risk.name)
-                    return f"DENIED: the user did not approve '{name}'."
+                grant_ok = (
+                    self.grants is not None
+                    and confirm is Confirm.CONFIGURABLE
+                    and self.grants.allows(name, int(risk), self.scope)
+                )
+                if grant_ok:
+                    self._audit(
+                        "approval", tool=name, arguments=frozen, risk=risk.name, decision="approved",
+                        actor="policy", summary=why, remembered=True,
+                    )
+                else:
+                    diff = spec.preview(copy.deepcopy(frozen)) if spec.preview else None
+                    req = ApprovalRequest(name, copy.deepcopy(frozen), risk, why, diff)
+                    # `is True`: only a real, explicit True from the approval UI counts. A truthy object, a string or
+                    # anything a model could have smuggled into a callback does not.
+                    approved = self.policy.approver is not None and self.policy.approver(req) is True
+                    if not approved:
+                        self._audit(
+                            "approval", tool=name, arguments=frozen, risk=risk.name, decision="denied",
+                            actor="user" if self.policy.approver is not None else "system", summary=why,
+                        )
+                        if self.cancel_event is not None and self.cancel_event.is_set():
+                            return "SKIPPED: not executed (run cancelled)."  # Stop pressed while the prompt was open
+                        logger.info("tool %s denied (risk=%s)", name, risk.name)
+                        return f"DENIED: the user did not approve '{name}'."
+                    remembered = bool(
+                        req.remember
+                        and self.grants is not None
+                        and confirm is Confirm.CONFIGURABLE
+                        and self.grants.grant(name, int(risk), self.scope, note=why)
+                    )
+                    self._audit(
+                        "approval", tool=name, arguments=frozen, risk=risk.name, decision="approved",
+                        actor="user", summary=why, remembered=remembered,
+                    )
             logger.info("tool %s executing (risk=%s)", name, risk.name)
-            return spec.func(**arguments)
+            out = spec.func(**frozen)
+            self._audit("executed", tool=name, arguments=frozen, risk=risk.name, ok=not str(out).startswith("ERROR"))
+            return out
         except ToolError as exc:
             return f"ERROR: {exc}"
         except Exception as exc:  # noqa: BLE001 - never crash the agent loop

@@ -262,7 +262,7 @@ def test_cloud_stt_requires_audio_consent():
     s = session(stt=FakeSTT(cloud=True))
     s.start()
     r = s.run_turn()
-    assert r.error and not r.heard
+    assert r.error == "A required permission is off." and not r.heard
     s2 = session(consent(allow_microphone=True, send_audio_to_stt=True), stt=FakeSTT(cloud=True))
     s2.start()
     assert s2.run_turn().heard == "hello"

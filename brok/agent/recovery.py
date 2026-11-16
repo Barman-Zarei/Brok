@@ -91,9 +91,10 @@ class RecoveryController:
             "Failing tests: " + (", ".join(run.failures) if run.failures else "(not parsed)"),
             "Actual output (tail):\n" + run.output[-2500:],
         ]
-        if self.attempts:
+        done = [a for a in self.attempts if a.result != "pending"]
+        if done:
             parts.append("Earlier recovery attempts (do NOT repeat them):")
-            for a in self.attempts:
+            for a in done:
                 changed = ", ".join(a.files_changed) or "no files changed"
                 parts.append(f"  {a.number}. {a.strategy or 'unspecified fix'} -> {a.result} ({changed})")
         parts.append(
@@ -150,8 +151,9 @@ def run_with_recovery(
         emit("recovery", f"{decision.action}: {decision.reason}")
         if decision.action == "give_up":
             return RecoveryOutcome("unresolved", run, ctl.attempts, decision.reason)
+        prompt = ctl.build_prompt(run)  # built BEFORE this attempt exists: it lists only earlier attempts
         attempt = ctl.start_attempt(run)
-        strategy, changed = fix(ctl.build_prompt(run), list(ctl.attempts))
+        strategy, changed = fix(prompt, list(ctl.attempts))
         attempt.strategy = strategy
         after = check()
         ctl.finish_attempt(attempt, changed, after)

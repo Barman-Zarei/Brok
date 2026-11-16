@@ -167,7 +167,7 @@ class VideoTalkSession:
         if not self._camera_wanted or self.camera is None:
             return
         if not self.consent.allowed(CAMERA):
-            self._note("Camera is off: permission has not been granted.")
+            self._note("Camera is off because permission has not been granted.")
             return
         try:
             self.camera.open()
@@ -229,7 +229,7 @@ class VideoTalkSession:
         """One blocking turn: listen -> transcribe -> (frame) -> answer -> speak. Run it off the UI thread."""
         res = TurnResult()
         if self.mic is None or self.stt is None:
-            res.error = "voice input unavailable"
+            res.error = "Voice input is unavailable."
             return res
         self._set(state=LISTENING)
         audio = ""
@@ -241,7 +241,8 @@ class VideoTalkSession:
                 self.consent.require(SEND_AUDIO)  # a cloud recogniser would receive the recording
             res.heard = self.stt.transcribe(audio, self.language).strip()
         except ConsentError as exc:
-            res.error = f"Not allowed: {exc.kind} permission is off."
+            res.error = "A required permission is off."
+            logger.info("Video Talk: %s permission is off", exc.kind)
             return res
         except (DeviceError, VoiceUnavailable) as exc:
             res.error = str(exc)
@@ -295,7 +296,8 @@ class VideoTalkSession:
                 self.tts.speak(res.answer, self.language)
                 res.spoken = True
             except Exception as exc:  # noqa: BLE001
-                res.notes.append(f"Voice output failed ({exc}); showing text only.")
+                logger.warning("Video Talk voice output failed: %s", exc)
+                res.notes.append("Voice output failed; showing text only.")
         return res
 
     def start_loop(self) -> None:

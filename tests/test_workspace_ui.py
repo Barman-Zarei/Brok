@@ -83,7 +83,35 @@ def test_agent_edit_goes_through_diff_approval_apply(app, tmp_path):
     assert (tmp_path / "a.py").read_text().endswith("return 2\n")
     assert "-    return 1" in shown[0].diff and "+    return 2" in w.diff_view.toPlainText()
     assert "return 2" in w.editor.toPlainText()  # editor refreshed with the agent's change
-    assert "انجام شد" in w.transcript.toPlainText() and w.avatar.engine.state is AvatarState.SUCCESS
+    text = w.transcript.toPlainText()
+    assert "انجام شد" in text
+    # this project has no test command, so the edit cannot be verified: the window must say so and must NOT celebrate
+    assert "Verification: unverified" in text and w.avatar.engine.state is not AvatarState.SUCCESS
+
+
+def test_verified_edit_runs_the_projects_tests_after_approval(app, tmp_path):
+    (tmp_path / "test_a.py").write_text(
+        "import unittest\nfrom a import f\n\nclass T(unittest.TestCase):\n    def test_f(self):\n"
+        "        self.assertEqual(f(), 2)\n"
+    )
+    edit = [
+        [
+            StreamEvent(
+                "tool_call",
+                tool_call=ToolCall("1", "write_file", {"path": "a.py", "content": "def f():\n    return 2\n"}),
+            ),
+            StreamEvent("done"),
+        ],
+        [StreamEvent("text", text="done"), StreamEvent("done")],
+    ]
+    asked = []
+    w, _ = make_window(tmp_path, edit, lambda r: asked.append(r.tool) or True)
+    w.input.setText("/code return 2")
+    w.send()
+    wait_done(app, w)
+    text = w.transcript.toPlainText()
+    assert asked == ["write_file", "run_check"]  # the test command was approved like any other action
+    assert "Verification: verified" in text and w.avatar.engine.state is AvatarState.SUCCESS
 
 
 def test_rejecting_the_diff_leaves_file_untouched(app, tmp_path):

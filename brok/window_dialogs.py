@@ -69,6 +69,36 @@ class DialogsMixin:
         except Exception:
             logger.exception("Failed to open the coding workspace")
 
+    def open_project_intelligence(self) -> None:
+        """Project overview, execution history, approvals/audit, project memory and test reports."""
+        try:
+            from .pi_ui import open_project_intelligence
+
+            ws = getattr(self, "_workspace", None)
+            root = getattr(ws, "project", "") if ws is not None else ""
+            report = getattr(ws, "last_report", "") if ws is not None else ""
+            self._pi_dialog = open_project_intelligence(self, root, report)
+        except Exception:
+            logger.exception("Failed to open Project Intelligence")
+
+    def open_video_talk(self) -> None:
+        """Camera + microphone conversation (everything off until the user allows it)."""
+        try:
+            from .video_talk_ui import open_video_talk
+
+            self._video_talk = open_video_talk(self)
+        except Exception:
+            logger.exception("Failed to open Video Talk")
+
+    def open_breezeblue(self) -> None:
+        """Breezeblue AI endpoint / model / key settings with an honest connection test."""
+        try:
+            from .breezeblue_ui import open_breezeblue
+
+            self._breezeblue_dialog = open_breezeblue(self)
+        except Exception:
+            logger.exception("Failed to open Breezeblue settings")
+
     def open_privacy(self) -> None:
         """Open the privacy dashboard (provider, local/cloud, data sent, memory, accounts)."""
         try:

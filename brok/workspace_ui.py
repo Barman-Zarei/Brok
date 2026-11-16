@@ -14,11 +14,14 @@ from PySide2 import QtCore, QtGui, QtWidgets
 from . import i18n
 from .agent.builtin_tools import build_registry  # noqa: F401  (re-exported for tests)
 from .agent.debugger import debug_prompt
+from .agent.execution import ExecutionTracker
 from .agent.health import analyze
 from .agent.learning import STEPS, learning_prompt
 from .agent.loop import AgentLoop, Limits
 from .agent.project import detect_project
-from .agent.tools import ApprovalRequest, ToolRegistry
+from .agent.project_memory import ProjectMemory
+from .agent.tools import ApprovalRequest, Risk, ToolRegistry
+from .agent.workflow import CodingWorkflow, WorkflowSettings
 from .ai.messages import ImageInput
 from .ai.orchestrator import AIOrchestrator, infer_mode
 from .avatar.engine import AvatarEngine
@@ -56,13 +59,23 @@ class ApprovalDialog(QtWidgets.QDialog):
             box.setReadOnly(True)
             box.setMinimumSize(560, 260)
             lay.addWidget(box)
+        self._remember = None
+        if req.risk <= Risk.MEDIUM:  # high-risk actions are asked every time: no "remember" is offered for them
+            self._remember = QtWidgets.QCheckBox(tr("Always allow this action in this project"))
+            lay.addWidget(self._remember)
         btns = QtWidgets.QDialogButtonBox()
         apply_b = btns.addButton(tr("Apply"), QtWidgets.QDialogButtonBox.ButtonRole.AcceptRole)
         reject_b = btns.addButton(tr("Reject"), QtWidgets.QDialogButtonBox.ButtonRole.RejectRole)
         reject_b.setDefault(True)  # the safe choice is the default
-        apply_b.clicked.connect(self.accept)
+        apply_b.clicked.connect(self._accept)
         reject_b.clicked.connect(self.reject)
         lay.addWidget(btns)
+        self._req = req
+
+    def _accept(self) -> None:
+        if self._remember is not None and self._remember.isChecked():
+            self._req.remember = True
+        self.accept()
 
 
 _ORPHAN_WORKERS: list[QtCore.QThread] = []  # workers still finishing after their window was closed
@@ -85,6 +98,28 @@ class AgentWorker(QtCore.QThread):
             self.done.emit(res.status, res.error)
         except Exception as exc:  # noqa: BLE001 - never let a worker crash the app
             self.done.emit("error", str(exc))
+
+
+class WorkflowWorker(QtCore.QThread):
+    """Runs the full workflow (agent -> checks -> recovery -> report) off the GUI thread."""
+
+    text = QtCore.Signal(str)
+    tool = QtCore.Signal(str)
+    approval = QtCore.Signal(object)
+    done = QtCore.Signal(str, str, str)  # status, error, report text
+
+    def __init__(self, workflow: CodingWorkflow, task: str) -> None:
+        super().__init__()
+        self.workflow, self.task = workflow, task
+        self.loop = workflow.agent  # same attribute the window uses for Stop / approval cancellation
+
+    def run(self) -> None:
+        self.loop.on_event = lambda k, t: (self.text if k == "text" else self.tool).emit(t)
+        try:
+            res = self.workflow.run(self.task)
+            self.done.emit(res.status, "", res.text)
+        except Exception as exc:  # noqa: BLE001 - never let a worker crash the app
+            self.done.emit("error", str(exc), "")
 
 
 class WorkspaceWindow(QtWidgets.QMainWindow):
@@ -110,7 +145,11 @@ class WorkspaceWindow(QtWidgets.QMainWindow):
         self.avatar = avatar or AvatarManager(AvatarEngine())
         self.project = ""
         self.current_file: Path | None = None
-        self.worker: AgentWorker | None = None
+        self.worker: AgentWorker | WorkflowWorker | None = None
+        self.verify_changes = True
+        self.workflow_settings = WorkflowSettings(language=language)
+        self.tracker = ExecutionTracker()
+        self.last_report = ""
         self.setWindowTitle(tr("Coding Workspace"))
         self.resize(1280, 800)
         self._build_ui()
@@ -308,17 +347,47 @@ class WorkspaceWindow(QtWidgets.QMainWindow):
         self._refresh_badge()
         self.transcript.append(f"<p><b>{tr('Request')}:</b> {html.escape(task[:400])}</p>")
         self.avatar.on_event("ai_thinking")
-        loop = AgentLoop(self.orch, self.registry, self.limits, mode)
         images, self.pending_images = self.pending_images, []
         self._update_images_label()
-        self.worker = AgentWorker(loop, task, self.language, images)
+        if self.verify_changes and not images:
+            self.tracker = ExecutionTracker()
+            loop = AgentLoop(self.orch, self.registry, self.limits, mode, on_effect=self.tracker.on_effect)
+            wf = CodingWorkflow(
+                self.project,
+                loop,
+                self.tracker,
+                ProjectMemory(self.project),
+                self._approve_check,
+                self.workflow_settings,
+            )
+            self.worker = WorkflowWorker(wf, task)
+            self.worker.done.connect(self._on_workflow_done)
+        else:
+            loop = AgentLoop(self.orch, self.registry, self.limits, mode)
+            self.worker = AgentWorker(loop, task, self.language, images)
+            self.worker.done.connect(self._on_done)
         self.worker.text.connect(self._on_text)
         self.worker.tool.connect(self._on_tool)
         self.worker.approval.connect(self._on_approval)
-        self.worker.done.connect(self._on_done)
         self.send_btn.setEnabled(False)
         self.stop_btn.setEnabled(True)
         self.worker.start()
+
+    def _approve_check(self, command: str, why: str) -> bool:
+        """A project test/build command needs the same human approval as any other command."""
+        req = ApprovalRequest(
+            "run_check", {"command": command}, Risk.MEDIUM, f"{tr('Run command')}: `{command}` ({why})"
+        )
+        ok = self.ask_from_worker(req)
+        req.remember = False  # checks are never remembered
+        return ok is True
+
+    def _on_workflow_done(self, status: str, error: str, report: str) -> None:
+        self.last_report = report
+        if report:
+            self.output.appendPlainText(report)
+            self.transcript.append("<pre>" + html.escape(report) + "</pre>")
+        self._on_done(status, error)
 
     # ---------------- vision ----------------
     def _update_images_label(self) -> None:
@@ -568,6 +637,10 @@ def open_workspace(parent: QtWidgets.QWidget | None = None, project: str = "") -
         lambda root, appr: build_tools(cfg, root, appr, tracker),
         Limits(c.max_iterations, c.timeout_seconds, c.token_budget, c.tool_budget),
         cfg.ui.language,
+    )
+    win.verify_changes = c.verify_changes
+    win.workflow_settings = WorkflowSettings(
+        max_recovery_attempts=c.max_recovery_attempts, run_baseline=c.run_baseline, language=cfg.ui.language
     )
     win.show()
     return win

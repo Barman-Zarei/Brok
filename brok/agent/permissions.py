@@ -47,9 +47,7 @@ class GrantStore:
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
             raw = data.get("grants", []) if isinstance(data, dict) else []
-            self._grants = [
-                g for g in raw if isinstance(g, dict) and isinstance(g.get("tool"), str) and "scope" in g
-            ]
+            self._grants = [g for g in raw if isinstance(g, dict) and isinstance(g.get("tool"), str) and "scope" in g]
         except (OSError, ValueError):
             self._grants = []
 

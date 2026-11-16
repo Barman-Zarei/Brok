@@ -94,26 +94,46 @@ class ProjectMemory:
             if looks_sensitive(t):
                 raise SensitiveContentError("this looks like a secret or credential; project memory never stores those")
 
-    def add(self, kind: str, title: str, text: str, reason: str = "", tags: builtins.list[str] | None = None,
-            approved: bool = False) -> dict[str, Any]:
+    def add(
+        self,
+        kind: str,
+        title: str,
+        text: str,
+        reason: str = "",
+        tags: builtins.list[str] | None = None,
+        approved: bool = False,
+    ) -> dict[str, Any]:
         title, text, reason = title.strip(), text.strip(), reason.strip()
         if not title or not text:
             raise ValueError("a memory needs a title and a text")
         self._check(kind, title, text, reason)
         now = round(time.time(), 3)
         entry = {
-            "id": uuid.uuid4().hex[:10], "kind": kind, "title": title, "text": text, "reason": reason,
-            "tags": [t.strip().lower() for t in (tags or []) if t.strip()], "status": "active",
+            "id": uuid.uuid4().hex[:10],
+            "kind": kind,
+            "title": title,
+            "text": text,
+            "reason": reason,
+            "tags": [t.strip().lower() for t in (tags or []) if t.strip()],
+            "status": "active",
             "approved": bool(approved),  # True when the user explicitly confirmed the decision
-            "created": now, "updated": now, "history": [],
+            "created": now,
+            "updated": now,
+            "history": [],
         }
         with self._lock:
             self._entries[entry["id"]] = entry
             self._save()
         return dict(entry)
 
-    def update(self, entry_id: str, text: str | None = None, reason: str | None = None,
-               title: str | None = None, tags: builtins.list[str] | None = None) -> dict[str, Any]:
+    def update(
+        self,
+        entry_id: str,
+        text: str | None = None,
+        reason: str | None = None,
+        title: str | None = None,
+        tags: builtins.list[str] | None = None,
+    ) -> dict[str, Any]:
         with self._lock:
             e = self._entries.get(entry_id)
             if e is None:
@@ -139,8 +159,16 @@ class ProjectMemory:
             if e is None:
                 raise KeyError(entry_id)
             self._check(e["kind"], corrected_text, why)
-            e["history"].append({"ts": e["updated"], "title": e["title"], "text": e["text"], "reason": e["reason"],
-                                 "marked_inaccurate": True, "why": why})
+            e["history"].append(
+                {
+                    "ts": e["updated"],
+                    "title": e["title"],
+                    "text": e["text"],
+                    "reason": e["reason"],
+                    "marked_inaccurate": True,
+                    "why": why,
+                }
+            )
             e["text"], e["status"], e["updated"] = corrected_text.strip(), "corrected", round(time.time(), 3)
             self._save()
             return dict(e)

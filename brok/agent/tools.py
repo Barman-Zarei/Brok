@@ -152,8 +152,14 @@ class ToolRegistry:
                 )
                 if grant_ok:
                     self._audit(
-                        "approval", tool=name, arguments=frozen, risk=risk.name, decision="approved",
-                        actor="policy", summary=why, remembered=True,
+                        "approval",
+                        tool=name,
+                        arguments=frozen,
+                        risk=risk.name,
+                        decision="approved",
+                        actor="policy",
+                        summary=why,
+                        remembered=True,
                     )
                 else:
                     diff = spec.preview(copy.deepcopy(frozen)) if spec.preview else None
@@ -163,8 +169,13 @@ class ToolRegistry:
                     approved = self.policy.approver is not None and self.policy.approver(req) is True
                     if not approved:
                         self._audit(
-                            "approval", tool=name, arguments=frozen, risk=risk.name, decision="denied",
-                            actor="user" if self.policy.approver is not None else "system", summary=why,
+                            "approval",
+                            tool=name,
+                            arguments=frozen,
+                            risk=risk.name,
+                            decision="denied",
+                            actor="user" if self.policy.approver is not None else "system",
+                            summary=why,
                         )
                         if self.cancel_event is not None and self.cancel_event.is_set():
                             return "SKIPPED: not executed (run cancelled)."  # Stop pressed while the prompt was open
@@ -177,8 +188,14 @@ class ToolRegistry:
                         and self.grants.grant(name, int(risk), self.scope, note=why)
                     )
                     self._audit(
-                        "approval", tool=name, arguments=frozen, risk=risk.name, decision="approved",
-                        actor="user", summary=why, remembered=remembered,
+                        "approval",
+                        tool=name,
+                        arguments=frozen,
+                        risk=risk.name,
+                        decision="approved",
+                        actor="user",
+                        summary=why,
+                        remembered=remembered,
                     )
             logger.info("tool %s executing (risk=%s)", name, risk.name)
             out = spec.func(**frozen)

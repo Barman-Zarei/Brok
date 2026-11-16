@@ -21,15 +21,37 @@ from typing import Any
 
 # step kinds
 INSPECT, CREATE, MODIFY, COMMAND, TEST, BUILD, ERROR, RECOVERY = (
-    "inspect", "create", "modify", "command", "test", "build", "error", "recovery",
+    "inspect",
+    "create",
+    "modify",
+    "command",
+    "test",
+    "build",
+    "error",
+    "recovery",
 )
 # step states
 PROPOSED, APPLIED, EXECUTED, VERIFIED, FAILED, DENIED, SKIPPED = (
-    "proposed", "applied", "executed", "verified", "failed", "denied", "skipped",
+    "proposed",
+    "applied",
+    "executed",
+    "verified",
+    "failed",
+    "denied",
+    "skipped",
 )
 
-_READ_TOOLS = {"read_file", "list_dir", "list_files", "search_text", "find_symbol", "project_summary", "git_status",
-               "git_diff", "git_log"}
+_READ_TOOLS = {
+    "read_file",
+    "list_dir",
+    "list_files",
+    "search_text",
+    "find_symbol",
+    "project_summary",
+    "git_status",
+    "git_diff",
+    "git_log",
+}
 _CREATE_TOOLS = {"create_file"}
 _MODIFY_TOOLS = {"write_file", "edit_file", "run_formatter", "apply_patch"}
 _COMMAND_TOOLS = {"run_command", "run_tests", "run_lint"}
@@ -77,8 +99,9 @@ class ExecutionTracker:
         self._clock = clock
 
     # ------------------------------------------------------------------ recording
-    def add(self, kind: str, target: str, state: str, detail: str = "", exit_code: int | None = None,
-            output: str = "") -> Step:
+    def add(
+        self, kind: str, target: str, state: str, detail: str = "", exit_code: int | None = None, output: str = ""
+    ) -> Step:
         with self._lock:
             step = Step(len(self._steps) + 1, kind, target, state, detail, exit_code, _tail(output), self._clock())
             self._steps.append(step)
@@ -148,8 +171,16 @@ class ExecutionTracker:
             return INSPECT
         return COMMAND
 
-    def _upsert(self, effect: dict[str, Any], kind: str, target: str, state: str, detail: str,
-                code: int | None = None, output: str = "") -> None:
+    def _upsert(
+        self,
+        effect: dict[str, Any],
+        kind: str,
+        target: str,
+        state: str,
+        detail: str,
+        code: int | None = None,
+        output: str = "",
+    ) -> None:
         key = effect.get("id") or effect.get("call_id")
         with self._lock:
             if key is not None:
@@ -157,8 +188,9 @@ class ExecutionTracker:
                     if getattr(s, "_key", None) == key:
                         s.state, s.detail, s.exit_code, s.output_tail = state, _tail(detail, 300), code, _tail(output)
                         return
-            step = Step(len(self._steps) + 1, kind, target, state, _tail(detail, 300), code, _tail(output),
-                        self._clock())
+            step = Step(
+                len(self._steps) + 1, kind, target, state, _tail(detail, 300), code, _tail(output), self._clock()
+            )
             if key is not None:
                 step._key = key  # type: ignore[attr-defined]
             self._steps.append(step)
@@ -170,7 +202,8 @@ class ExecutionTracker:
         if not changes:
             return "not_applicable"
         last_change = max(s.seq for s in changes)
-        checks = [s for s in steps if s.kind in (TEST, BUILD) and s.seq > last_change]
+        # a check that was denied/skipped never ran: it is neither a pass nor a failure of the code
+        checks = [s for s in steps if s.kind in (TEST, BUILD) and s.seq > last_change and s.state in (VERIFIED, FAILED)]
         if not checks:
             return "unverified"
         return "verified" if checks[-1].state == VERIFIED else "failed"
@@ -190,11 +223,11 @@ class ExecutionTracker:
         modified = uniq([s.target for s in steps if s.kind == MODIFY and s.state == APPLIED])
         commands = [
             {"command": s.target, "exit_code": s.exit_code, "state": s.state}
-            for s in steps if s.kind == COMMAND and s.state in (EXECUTED, FAILED)
+            for s in steps
+            if s.kind == COMMAND and s.state in (EXECUTED, FAILED)
         ]
         tests = [
-            {"command": s.target, "exit_code": s.exit_code, "state": s.state}
-            for s in steps if s.kind in (TEST, BUILD)
+            {"command": s.target, "exit_code": s.exit_code, "state": s.state} for s in steps if s.kind in (TEST, BUILD)
         ]
         errors = [s.detail or s.target for s in steps if s.kind == ERROR]
         recovery = [f"{s.detail} ({'ok' if s.state == APPLIED else 'failed'})" for s in steps if s.kind == RECOVERY]
@@ -208,8 +241,19 @@ class ExecutionTracker:
             unverified.append("The last test/build run after the changes FAILED.")
         if proposed_only:
             unverified.append("Some operations were requested but their outcome is unknown (the run ended first).")
-        rep = ExecutionReport(inspected, created, modified, commands, tests, errors, recovery, proposed_only,
-                              denied, unverified, verification)
+        rep = ExecutionReport(
+            inspected,
+            created,
+            modified,
+            commands,
+            tests,
+            errors,
+            recovery,
+            proposed_only,
+            denied,
+            unverified,
+            verification,
+        )
         rep.summary = self.format(rep)
         return rep
 

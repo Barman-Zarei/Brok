@@ -6,6 +6,8 @@ import os
 import re
 from dataclasses import dataclass
 
+from ..languages import english_name
+
 _FRAME = re.compile(r'File "([^"]+)", line (\d+), in (\S+)')
 _LAST = re.compile(r"^([A-Za-z_][\w.]*(?:Error|Exception|Warning|Exit|Interrupt|Group|Iteration))\s*:?\s*(.*)$", re.M)
 
@@ -52,7 +54,11 @@ def source_context(root: str, err: ParsedError, radius: int = 6, max_frames: int
 def debug_prompt(error_text: str, root: str, logs: str = "", language: str = "fa") -> str:
     err = parse_traceback(error_text)
     ctx = source_context(root, err)
-    lang = "Explain in Persian; keep code/identifiers in English." if language == "fa" else ""
+    lang = (
+        f"Explain in {english_name(language)}; keep code/identifiers in English."
+        if language and language != "en"
+        else ""
+    )
     return (
         "Debug this error. Pipeline: 1) locate the likely cause 2) explain it simply 3) propose a minimal fix "
         "4) apply it with write_file (diff is shown to the user) 5) run_tests to verify 6) report the result. "

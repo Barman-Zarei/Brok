@@ -9,6 +9,8 @@ import subprocess
 from abc import ABC, abstractmethod
 from typing import Any, Callable
 
+from ..languages import stt_code, tts_voice
+
 
 class VoiceUnavailable(Exception):
     pass
@@ -56,7 +58,7 @@ class SystemTTS(TTSProvider):
             ]
         for exe in ("espeak-ng", "espeak"):
             if shutil.which(exe):
-                return [exe, "-v", language, "--", text]
+                return [exe, "-v", tts_voice(language), "--", text]
         return None
 
     def available(self) -> bool:
@@ -100,7 +102,7 @@ class CommandSTT(STTProvider):
     def transcribe(self, audio_path: str, language: str = "fa") -> str:
         if not self.available():
             raise VoiceUnavailable("speech-to-text is not configured")
-        argv = [a.replace("{audio}", audio_path).replace("{lang}", language) for a in self._split()]
+        argv = [a.replace("{audio}", audio_path).replace("{lang}", stt_code(language)) for a in self._split()]
         r = subprocess.run(
             argv,
             capture_output=True,
@@ -139,7 +141,7 @@ class WhisperSTT(STTProvider):
             from faster_whisper import WhisperModel
 
             self._model = WhisperModel(self.model_name, compute_type="int8")
-        segments, _info = self._model.transcribe(audio_path, language=language or None)
+        segments, _info = self._model.transcribe(audio_path, language=stt_code(language) if language else None)
         return " ".join(seg.text.strip() for seg in segments).strip()
 
 

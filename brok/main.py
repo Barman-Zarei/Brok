@@ -950,6 +950,9 @@ class BrokWindow(DialogsMixin, UpdateMixin, GeometryMixin, QtWidgets.QWidget):
         if visible["llm"]:
             menu.addAction(i18n.tr("LLM…")).triggered.connect(self.open_llm_settings)
         menu.addAction(i18n.tr("Coding Workspace…")).triggered.connect(self.open_workspace)
+        menu.addAction(i18n.tr("Project Intelligence…")).triggered.connect(self.open_project_intelligence)
+        menu.addAction(i18n.tr("Video Talk…")).triggered.connect(self.open_video_talk)
+        menu.addAction(i18n.tr("Breezeblue AI…")).triggered.connect(self.open_breezeblue)
         menu.addAction(i18n.tr("Privacy…")).triggered.connect(self.open_privacy)
         if visible["calendar"]:
             menu.addAction(i18n.tr("Calendar…")).triggered.connect(self.open_calendar_settings)

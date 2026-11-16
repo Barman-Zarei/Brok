@@ -146,7 +146,7 @@ def test_midstream_failure_is_not_retried_to_avoid_duplicate_output():
     seen = []
     with pytest.raises(ProviderError):
         for x in stream_with_retry(gen, retries=3, backoff=0):  # noqa: PERF402
-            seen.append(x)
+            seen.append(x)  # noqa: PERF402
     assert seen == ["a"]
 
 

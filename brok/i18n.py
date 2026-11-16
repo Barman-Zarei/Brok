@@ -25,9 +25,9 @@ import json
 import logging
 from pathlib import Path
 
-from PySide6 import QtGui, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
-from . import config_store, paths
+from . import config_store, languages, paths
 
 logger = logging.getLogger(__name__)
 
@@ -72,8 +72,16 @@ def scan_locales() -> tuple[dict, dict]:
     return languages, catalogs
 
 
+def _ordered(found: dict) -> dict:
+    """Menu order: the supported languages in their registry order, then any extra user-dropped locale files."""
+    known = [c for c in languages.CODES if c in found]
+    return {c: found[c] for c in known + sorted(c for c in found if c not in languages.CODES)}
+
+
 LANGUAGES, CATALOGS = scan_locales()
+LANGUAGES = _ordered(LANGUAGES)
 active_code = DEFAULT_LANGUAGE
+_listeners: list = []
 
 
 def available_languages() -> dict:
@@ -85,7 +93,7 @@ def current_language() -> str:
     return active_code
 
 
-RTL_LANGUAGES = frozenset({"fa", "ar", "he", "ur"})
+RTL_LANGUAGES = languages.RTL_CODES
 
 
 def is_rtl(code: str | None = None) -> bool:
@@ -94,8 +102,6 @@ def is_rtl(code: str | None = None) -> bool:
 
 def apply_layout_direction(app) -> None:
     """Mirror every widget for right-to-left languages (Persian, Arabic, Hebrew, Urdu)."""
-    from PySide6 import QtCore
-
     app.setLayoutDirection(QtCore.Qt.RightToLeft if is_rtl() else QtCore.Qt.LeftToRight)
 
 
@@ -119,16 +125,53 @@ def load_language(config_path: Path | None = None) -> str:
     return active_code
 
 
+def add_listener(callback) -> None:
+    """Call ``callback(code)`` after every language switch (open windows use it to retranslate without a restart)."""
+    if callback not in _listeners:
+        _listeners.append(callback)
+
+
+def remove_listener(callback) -> None:
+    if callback in _listeners:
+        _listeners.remove(callback)
+
+
 def set_language(code: str, config_path: Path | None = None) -> str:
-    """Switch the active language and persist the choice."""
+    """Switch the active language, persist it, mirror the layout (RTL/LTR) and tell open windows - no restart."""
     global active_code
     if code in LANGUAGES:
+        changed = code != active_code
         active_code = code
         config_store.write_section(CONFIG_SECTION, {CONFIG_KEY: code}, config_path or config_file())
         app = QtWidgets.QApplication.instance()
         if app is not None:
             apply_layout_direction(app)
+            if changed:  # standard Qt hook: widgets that implement changeEvent(LanguageChange) retranslate themselves
+                for widget in app.topLevelWidgets():
+                    app.sendEvent(widget, QtCore.QEvent(QtCore.QEvent.Type.LanguageChange))
+        if changed:
+            for callback in _listeners:
+                try:
+                    callback(code)
+                except Exception:  # noqa: BLE001 - one broken window must not stop the switch
+                    logger.exception("language listener failed")
     return active_code
+
+
+def placeholders(text: str) -> set:
+    """The ``{name}`` / ``{name:.2f}`` fields of a format string - a translation must keep exactly these."""
+    import string
+
+    try:
+        return {f[1].split(".")[0].split("[")[0] for f in string.Formatter().parse(text) if f[1] is not None}
+    except ValueError:
+        return set()
+
+
+def missing_keys(code: str) -> list:
+    """English source strings that have no translation in ``code`` (they fall back to English at run time)."""
+    have = CATALOGS.get(code, {})
+    return [k for k in CATALOGS.get(DEFAULT_LANGUAGE, {}) if k not in have]
 
 
 def build_language_menu(config_path: Path | None = None, on_changed=None) -> QtWidgets.QMenu:

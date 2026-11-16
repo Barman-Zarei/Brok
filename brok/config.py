@@ -88,6 +88,9 @@ class CodingConfig:
     timeout_seconds: int = 600
     token_budget: int = 200_000
     tool_budget: int = 60
+    verify_changes: bool = True  # run the project's tests after the agent edits files, with recovery
+    max_recovery_attempts: int = 3
+    run_baseline: bool = False  # run the tests BEFORE editing to tell old failures from new ones
 
 
 @dataclass

@@ -52,6 +52,10 @@ def build_tools(
     reg = build_registry(
         root, policy, cfg.security.max_command_seconds, on_file_read=tracker.on_file_read if tracker else None
     )
+    from .agent.audit import get_audit_log
+    from .agent.permissions import GrantStore
+
+    reg.audit, reg.grants = get_audit_log(), GrantStore()
     register_productivity_tools(reg, Notes(config_dir() / "notes.txt"))
     if not cfg.ai.local_only:  # offline/local-only: no network tools are even offered to the model
         if cfg.github.enabled:

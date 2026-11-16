@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from ..languages import reply_instruction
+
 MODES = ("CHAT", "CODING", "DEBUG", "RESEARCH", "VISION", "VOICE", "AUTOMATION", "LEARNING")
 
 _MODE_HINTS: dict[str, str] = {
@@ -38,12 +40,7 @@ class Personality:
     def system_prompt(self, mode: str = "CHAT", language: str = "") -> str:
         mode = mode.upper() if mode.upper() in MODES else "CHAT"
         lang = language or self.default_language
-        lang_rule = (
-            "Reply in Persian (Farsi) by default, naturally, and keep code, identifiers, commands and error "
-            "messages in their original English. Follow the user's language if they switch."
-            if lang == "fa"
-            else f"Reply in the user's language (default: {lang}). Keep code in English."
-        )
+        lang_rule = reply_instruction(lang)
         return (
             f"You are {self.name}, a desktop AI companion and coding assistant created by {self.creator}. "
             f"Personality: {', '.join(self.traits)}.\n{_MODE_HINTS[mode]}\n{lang_rule}\n"

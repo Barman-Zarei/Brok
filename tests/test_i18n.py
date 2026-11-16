@@ -47,7 +47,7 @@ def test_load_language_restores_persisted(tmp_path, monkeypatch):
 
 def test_set_language_ignores_unknown_code(tmp_path, monkeypatch):
     monkeypatch.setattr(i18n, "active_code", "en")
-    i18n.set_language("fr", tmp_path / "config.ini")
+    i18n.set_language("xx", tmp_path / "config.ini")  # not a supported language (fr is now one)
     assert i18n.current_language() == "en"
 
 

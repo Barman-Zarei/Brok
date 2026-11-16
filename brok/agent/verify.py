@@ -78,9 +78,12 @@ def detect_checks(root: str) -> list[CheckCommand]:
     out: list[CheckCommand] = []
     pyproject = _read(r / "pyproject.toml")
     # --- Python
-    if (r / "pytest.ini").is_file() or "[tool.pytest" in pyproject or (r / "conftest.py").is_file() or (
-        r / "tests" / "conftest.py"
-    ).is_file():
+    if (
+        (r / "pytest.ini").is_file()
+        or "[tool.pytest" in pyproject
+        or (r / "conftest.py").is_file()
+        or (r / "tests" / "conftest.py").is_file()
+    ):
         out.append(CheckCommand("python -m pytest -q", "pytest", "pytest configuration found"))
     elif _has_python_tests(r):
         out.append(CheckCommand("python -m unittest discover -v", "unittest", "test_*.py files found"))
@@ -150,7 +153,8 @@ def relevant_tests(root: str, changed_files: list[str]) -> list[str]:
 
 
 # ---------------------------------------------------------------------------- failure parsing
-_PYTEST_FAIL = re.compile(r"^(?:FAILED|ERROR)\s+(\S+?)(?:\s+-\s+.*)?$", re.M)
+# a pytest id always has "::" or ends in .py - this keeps unittest's summary line "FAILED (failures=1)" out
+_PYTEST_FAIL = re.compile(r"^(?:FAILED|ERROR)\s+(\S*(?:::|\.py)\S*?)(?:\s+-\s+.*)?$", re.M)
 _UNITTEST_FAIL = re.compile(r"^(?:FAIL|ERROR):\s+(.+)$", re.M)
 _JEST_FAIL = re.compile(r"^\s*●\s+(.+)$", re.M)
 _GO_FAIL = re.compile(r"^--- FAIL:\s+(\S+)", re.M)
@@ -180,17 +184,36 @@ def run_check(
     """Run one check command through the approval policy. ``approver(command, why)`` must return exactly True."""
     verdict = classify_command(command)
     if verdict.level == BLOCKED:
-        return CheckRun(command, framework, kind, -1, "", 0.0, ran=False,
-                        refused_reason="blocked as dangerous: " + "; ".join(verdict.reasons))
+        return CheckRun(
+            command,
+            framework,
+            kind,
+            -1,
+            "",
+            0.0,
+            ran=False,
+            refused_reason="blocked as dangerous: " + "; ".join(verdict.reasons),
+        )
     if verdict.level == CONFIRM:
         why = "; ".join(verdict.reasons) or "project command"
         if approver is None or approver(command, why) is not True:
-            return CheckRun(command, framework, kind, -1, "", 0.0, ran=False,
-                            refused_reason="the user did not approve this command")
+            return CheckRun(
+                command, framework, kind, -1, "", 0.0, ran=False, refused_reason="the user did not approve this command"
+            )
     start = time.monotonic()
-    res = run_command(command, root, timeout, cancel=cancel)
-    run = CheckRun(command, framework, kind, res.returncode, res.output, round(time.monotonic() - start, 3),
-                   timed_out=res.timed_out, cancelled=res.cancelled)
+    # No .pyc files from verification runs: a source file edited within the same second (same size) as an earlier run
+    # would otherwise be served from a stale bytecode cache, and a "passing" result could describe old code.
+    res = run_command(command, root, timeout, cancel=cancel, extra_env={"PYTHONDONTWRITEBYTECODE": "1"})
+    run = CheckRun(
+        command,
+        framework,
+        kind,
+        res.returncode,
+        res.output,
+        round(time.monotonic() - start, 3),
+        timed_out=res.timed_out,
+        cancelled=res.cancelled,
+    )
     run.failures = parse_failures(res.output) if not run.passed else []
     return run
 

@@ -155,6 +155,7 @@ def run_command(
     max_output: int = 20000,
     os_name: str | None = None,
     cancel: threading.Event | None = None,
+    extra_env: dict[str, str] | None = None,
 ) -> CommandResult:
     """Run without a shell (argv list). Caller must already have classified/approved.
 
@@ -174,7 +175,7 @@ def run_command(
         proc = subprocess.Popen(
             argv,
             cwd=cwd,
-            env=scrubbed_env(),
+            env={**scrubbed_env(), **(extra_env or {})},
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             stdin=subprocess.DEVNULL,

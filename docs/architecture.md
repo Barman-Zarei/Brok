@@ -25,3 +25,19 @@ No Qt imports exist in `ai/`, `agent/`, `avatar/engine|states|manager`, `memory`
 
 The desktop chat window (`llm_*.py`) is the original simple request/response chat; Claude was added there as a
 vendor. The agent features (tools, diff approval, memory) live in the **coding workspace** and `brok-agent`.
+
+
+## Project intelligence layer (added)
+
+| Module | Role |
+|---|---|
+| `agent/workflow.py` | `CodingWorkflow`: context → agent → checks → recovery → report → memory |
+| `agent/execution.py` | `ExecutionTracker`: proposed / applied / executed / verified, evidence-based verification status |
+| `agent/verify.py` | test/build discovery, gated `run_check`, failure parsing, new-vs-preexisting classification |
+| `agent/recovery.py` | bounded, repeat-aware failure recovery |
+| `agent/audit.py`, `agent/permissions.py` | audit log and MEDIUM-only saved grants (used by `ToolRegistry.execute`) |
+| `agent/project_memory.py` | per-project structured memory |
+| `ai/providers/breezeblue.py`, `ai/retry.py` | Breezeblue adapter, shared retry policy |
+| `videotalk/` | consent, device interfaces, session state machine |
+| `languages.py` | the 12-language table (RTL, TTS/STT codes, prompt wording) |
+| `pi_ui.py`, `breezeblue_ui.py`, `video_talk_ui.py` | the three new windows |

@@ -325,3 +325,24 @@ def test_muted_session_does_not_record():
     time.sleep(0.4)
     s.stop()
     assert mic.records == 0
+
+
+def test_missing_qt_multimedia_means_audio_only_not_a_crash(monkeypatch):
+    """pyside6-essentials (LITE) ships no QtMultimedia: the camera must report 'unavailable' and talking still works."""
+    import sys
+
+    from brok.videotalk.devices import QtCameraDevice
+
+    for mod in ("PySide6.QtMultimedia", "PySide2.QtMultimedia"):
+        monkeypatch.setitem(sys.modules, mod, None)  # makes `import` raise ImportError
+    cam = QtCameraDevice()
+    assert cam.available() is False
+    try:
+        cam.open()
+        raise AssertionError("open() must fail without Qt Multimedia")
+    except DeviceError:
+        pass
+    s = session(camera=cam)
+    assert s.start() and not s.status().camera_on
+    assert s.run_turn().answer == "hi there"
+    s.stop()

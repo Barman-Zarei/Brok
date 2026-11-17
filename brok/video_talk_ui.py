@@ -129,7 +129,10 @@ class VideoTalkWindow(QtWidgets.QDialog):
         self.preview.clear()
         self.preview.setText(tr("Camera is off"))
 
-    def _on_state(self, st: SessionStatus) -> None:
+    def _on_state(self, _snapshot: SessionStatus | None = None) -> None:
+        # The signal can arrive late (queued from the worker thread). Always read the CURRENT status instead of the
+        # snapshot that travelled with the signal, so a stale event can never overwrite a newer state.
+        st = self.session.status()
         self.cam_ind.setText(("🟢 " if st.camera_on else "⚫ ") + tr("Camera"))
         self.mic_ind.setText(("🔴 " if st.mic_on and not st.muted else "⚫ ") + tr("Microphone"))
         self.state_ind.setText(tr(_STATE_TEXT.get(st.state, st.state)))
@@ -167,6 +170,8 @@ class VideoTalkWindow(QtWidgets.QDialog):
 
     def closeEvent(self, event) -> None:  # noqa: N802
         self.stop()  # always release the camera and microphone when the window goes away
+        self.session.on_state = None  # nothing may emit into a window that is going away
+        self.session.on_turn = None
         super().closeEvent(event)
 
 

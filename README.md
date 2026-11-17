@@ -65,6 +65,12 @@ around three ideas:
 | **AI providers** | Claude, Ollama (local) and any OpenAI-compatible API behind one orchestrator with fallbacks; the UI never calls a vendor directly. |
 | **Coding workspace** | File explorer, editor, AI chat, diff viewer, terminal, problems, git and project info. Select code → *Explain / Find bug / Optimize / Write tests / To Flutter*. |
 | **Coding agent** | Bounded loop (limits on steps, time, tokens and tool calls), project index, AI debugger, health report, learning mode. Cancel and deadline are enforced before every tool call. |
+| **Project intelligence** | Inspect → recall project memory → act → **run the project's tests** → bounded failure recovery → an honest report that separates *proposed / applied / executed / verified*. Never claims success without an exit code. → [docs/project-intelligence.md](docs/project-intelligence.md) |
+| **Approvals & audit** | LOW / MEDIUM / HIGH classification, exact command and diff previews, MEDIUM-only "remember", audit log, no approval bypass. → [docs/approvals.md](docs/approvals.md) |
+| **Project memory** | Per-project decisions, constraints and failed approaches with reasons, history and correction; secrets refused. → [docs/project-memory.md](docs/project-memory.md) |
+| **12 languages** | fa, en, zh, ru, id, ko, ja, fr, es, pt, it, tr — RTL/LTR layout, switch without restart, AI replies and voice follow the language. → [docs/languages.md](docs/languages.md) |
+| **Breezeblue AI** | Provider adapter with honest connection status. Real service **unverified** (no public API spec was available). → [docs/breezeblue.md](docs/breezeblue.md) |
+| **Video Talk** | Camera + microphone conversation, everything off until you allow it. Turn-based, not continuous video understanding. Hardware untested in CI. → [docs/video-talk.md](docs/video-talk.md) |
 | **Terminal agent** | `brok-agent ask · code · fix · debug · learn · health · doctor · privacy · memory` |
 | **Memory & privacy** | View / edit / delete / clear what Brok remembers; a privacy report of what is stored and sent; keys only from environment variables or the OS keyring. |
 | **Extensibility** | Plugin API (plugin tools can never lower a tool's risk), GitHub REST and web-research tools, voice interfaces (STT/TTS). |
@@ -220,7 +226,7 @@ The variant branches carry a `docs/BRANCHES.md` with the build details; `main` i
 
 ```bash
 pip install -e ".[dev]"
-QT_QPA_PLATFORM=offscreen pytest -q      # 550+ tests, headless
+QT_QPA_PLATFORM=offscreen pytest -q      # 750+ tests, headless (devices and cloud services are test doubles)
 ruff check . && ruff format --check .    # lint / format
 mypy --strict <core modules>             # as in CI
 ```

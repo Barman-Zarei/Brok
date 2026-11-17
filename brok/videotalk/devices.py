@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import logging
 from abc import ABC, abstractmethod
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -61,9 +62,9 @@ class QtCameraDevice(CameraDevice):
     name = "qt-camera"
 
     def __init__(self) -> None:
-        self._camera = None
-        self._session = None
-        self._sink = None
+        self._camera: Any = None  # Qt types are imported lazily (Qt Multimedia is optional)
+        self._session: Any = None
+        self._sink: Any = None
 
     def available(self) -> bool:
         try:

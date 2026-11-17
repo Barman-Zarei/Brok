@@ -56,67 +56,26 @@ def frame_to_base64(jpeg: bytes) -> str:
 
 
 class QtCameraDevice(CameraDevice):
-    """Qt 6 Multimedia camera. NOT verified on real hardware in this repository's tests (no camera is available in
-    CI); it is exercised on a developer machine. Qt 5 (PySide2) branches do not provide it - see docs."""
+    """Camera capture is NOT available in this Qt 5 / PySide2 (Windows 7) build.
+
+    Qt 5's camera API (QCamera + QCameraViewfinder) is a different design from the Qt 6 capture-session API used by the
+    main branch, and it was not implemented or tested here. Video Talk therefore runs audio-only on this branch: the
+    camera is reported as unavailable and the session continues without it.
+    """
 
     name = "qt-camera"
 
-    def __init__(self) -> None:
-        self._camera: Any = None  # Qt types are imported lazily (Qt Multimedia is optional)
-        self._session: Any = None
-        self._sink: Any = None
-
     def available(self) -> bool:
-        try:
-            from PySide6.QtMultimedia import QMediaDevices
-
-            return len(QMediaDevices.videoInputs()) > 0
-        except Exception:  # noqa: BLE001 - module missing (e.g. minimal install) or no backend
-            return False
+        return False
 
     def open(self) -> None:
-        try:
-            from PySide6.QtMultimedia import QCamera, QMediaCaptureSession, QMediaDevices, QVideoSink
-        except ImportError as exc:
-            raise DeviceError("Qt Multimedia is not installed, so the camera cannot be used.") from exc
-        inputs = QMediaDevices.videoInputs()
-        if not inputs:
-            raise DeviceError("No camera was found.")
-        self._camera = QCamera(inputs[0])
-        self._session = QMediaCaptureSession()
-        self._sink = QVideoSink()
-        self._session.setCamera(self._camera)
-        self._session.setVideoSink(self._sink)
-        self._camera.start()
-        if not self._camera.isActive() and self._camera.error() != self._camera.Error.NoError:
-            msg = self._camera.errorString() or "unknown error"
-            self.close()
-            raise DeviceError("The camera could not be started: " + msg)
+        raise DeviceError("Camera capture is not available in this Windows 7 (Qt 5) build.")
 
     def read_frame(self) -> bytes | None:
-        if self._sink is None:
-            return None
-        frame = self._sink.videoFrame()
-        if not frame.isValid():
-            return None
-        image = frame.toImage()
-        if image.isNull():
-            return None
-        from PySide6.QtCore import QBuffer, QByteArray, QIODevice
-
-        data = QByteArray()
-        buf = QBuffer(data)
-        buf.open(QIODevice.OpenModeFlag.WriteOnly)
-        image.scaledToWidth(640).save(buf, "JPEG", 70)  # small: a frame is a hint, not a video stream
-        return bytes(data.data())
+        return None
 
     def close(self) -> None:
-        try:
-            if self._camera is not None:
-                self._camera.stop()
-        except Exception:  # noqa: BLE001
-            logger.exception("camera stop failed")
-        self._camera = self._session = self._sink = None
+        return None
 
 
 class MicrophoneRecorder(MicrophoneDevice):

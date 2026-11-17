@@ -325,3 +325,17 @@ def test_muted_session_does_not_record():
     time.sleep(0.4)
     s.stop()
     assert mic.records == 0
+
+
+def test_win7_build_has_no_camera_but_audio_only_talk_still_works():
+    """WIN7 (Qt 5): camera capture is a documented capability boundary, not a silent failure."""
+    from brok.videotalk.devices import QtCameraDevice
+
+    cam = QtCameraDevice()
+    assert cam.available() is False
+    s = session(camera=cam)
+    assert s.start()
+    st = s.status()
+    assert not st.camera_on and st.mic_on and any("Camera unavailable" in n for n in st.notes)
+    assert s.run_turn().answer == "hi there"
+    s.stop()

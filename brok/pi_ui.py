@@ -9,7 +9,7 @@ import logging
 import time
 from pathlib import Path
 
-from PySide6 import QtCore, QtWidgets
+from PySide2 import QtCore, QtWidgets
 
 from .agent.audit import get_audit_log
 from .agent.index import ProjectIndex

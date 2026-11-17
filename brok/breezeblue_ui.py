@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from PySide6 import QtCore, QtWidgets
+from PySide2 import QtCore, QtWidgets
 
 from . import secret_store
 from .ai.providers.breezeblue import CONFIGURED, CONNECTED, ERROR, BreezeblueProvider

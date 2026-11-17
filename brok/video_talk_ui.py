@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import collections
 import logging
 
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -46,15 +47,18 @@ _STATE_TEXT = {
 
 
 class VideoTalkWindow(QtWidgets.QDialog):
-    state_changed = QtCore.Signal(object)
-    turn_done = QtCore.Signal(object)
+    # Signals carry NO Python objects: emitting Signal(object) from a worker thread can crash PySide. The worker only
+    # pokes the GUI thread; the GUI thread then reads the current status / drains a thread-safe queue of results.
+    state_changed = QtCore.Signal()
+    turn_done = QtCore.Signal()
 
     def __init__(self, session: VideoTalkSession, parent: QtWidgets.QWidget | None = None) -> None:
         super().__init__(parent)
         self.session = session
         self.consent = session.consent
-        session.on_state = self.state_changed.emit  # worker thread -> GUI thread via queued signals
-        session.on_turn = self.turn_done.emit
+        self._turns: collections.deque[TurnResult] = collections.deque(maxlen=200)
+        session.on_state = lambda _status: self.state_changed.emit()
+        session.on_turn = self._queue_turn
         self.state_changed.connect(self._on_state)
         self.turn_done.connect(self._on_turn)
         self.setWindowTitle(tr("Video Talk"))
@@ -150,7 +154,15 @@ class VideoTalkWindow(QtWidgets.QDialog):
         elif not st.camera_on:
             self.timer.stop()
 
-    def _on_turn(self, r: TurnResult) -> None:
+    def _queue_turn(self, result: TurnResult) -> None:
+        self._turns.append(result)
+        self.turn_done.emit()
+
+    def _on_turn(self) -> None:
+        while self._turns:
+            self._show_turn(self._turns.popleft())
+
+    def _show_turn(self, r: TurnResult) -> None:
         if r.heard:
             self.transcript.appendPlainText(f"{tr('You')}: {r.heard}")
         if r.answer:

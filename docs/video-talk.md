@@ -18,7 +18,8 @@ Indicators show camera/microphone/state; **Mute**, **Camera** and **Stop** work 
 
 ## Requirements
 * Microphone: `pip install "brok[voice]"` (sounddevice + a speech recognition backend).
-* Camera: Qt 6 Multimedia (`QtCameraDevice`). Qt 5/PySide2 branches (WIN7) do not provide camera capture.
+* Camera: Qt 6 Multimedia (`QtCameraDevice`). **LITE** (`pyside6-essentials`) does not include Qt Multimedia (it is in
+  `PySide6-Addons`) and **WIN7** (Qt 5/PySide2) has no camera backend, so on those branches Video Talk is audio-only and says so.
 * Spoken replies: system TTS (`espeak-ng` on Linux).
 
 ## Verification status

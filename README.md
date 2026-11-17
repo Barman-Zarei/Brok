@@ -211,7 +211,7 @@ as `NO_GPU` also work on the profile branches). Full reference: [docs/configurat
 | `ANDROID` | APK via `pyside6-android-deploy` (experimental) | 3.10+ |
 | `IOS` | Xcode project via Qt tooling (experimental) | 3.10+ |
 
-The variant branches carry a `docs/BRANCHES.md` with the build details; `main` is the 0.2.0 release base.
+The variant branches carry a `docs/BRANCHES.md` with the build details; the feature/compatibility matrix is in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md); `main` is the 0.2.0 release base.
 
 ## 🖥️ Platform support
 

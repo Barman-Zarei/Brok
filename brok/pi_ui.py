@@ -201,14 +201,19 @@ class ProjectIntelligenceDialog(QtWidgets.QDialog):
         return str(item.data(QtCore.Qt.ItemDataRole.UserRole)) if item else ""
 
     def refresh_memory(self) -> None:
+        selected = self._selected_id()  # keep the selection across edits so Update -> Mark as incorrect works
         q = self.mem_search.text().strip()
         entries = self.memory.search(q, 50) if q else self.memory.list()
+        self.mem_list.blockSignals(True)
         self.mem_list.clear()
         for e in entries:
             flag = "" if e["status"] == "active" else f" [{e['status']}]"
             item = QtWidgets.QListWidgetItem(f"({e['kind']}){flag} {e['title']}")
             item.setData(QtCore.Qt.ItemDataRole.UserRole, e["id"])
             self.mem_list.addItem(item)
+            if e["id"] == selected:
+                self.mem_list.setCurrentItem(item)
+        self.mem_list.blockSignals(False)
 
     def _mem_selected(self) -> None:
         e = self.memory.get(self._selected_id()) if self._selected_id() else None

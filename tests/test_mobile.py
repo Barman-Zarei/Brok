@@ -13,9 +13,13 @@ def test_workspace_dir_is_created(tmp_path, monkeypatch):
 
 
 def test_mobile_app_starts_and_quits_headless(tmp_path):
-    """Runs in its own process: mobile.main() owns the QApplication, and the test session may already have one."""
-    env = dict(
     """Runs in its own process: mobile.main() owns the QApplication; the test session may already have one."""
+    env = dict(
+        os.environ,
+        XDG_CONFIG_HOME=str(tmp_path),
+        HOME=str(tmp_path),
+        APPDATA=str(tmp_path),
+        QT_QPA_PLATFORM="offscreen",
     )
     code = (
         "import os\n"

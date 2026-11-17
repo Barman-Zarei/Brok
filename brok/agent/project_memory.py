@@ -108,7 +108,7 @@ class ProjectMemory:
             raise ValueError("a memory needs a title and a text")
         self._check(kind, title, text, reason)
         now = round(time.time(), 3)
-        entry = {
+        entry: dict[str, Any] = {
             "id": uuid.uuid4().hex[:10],
             "kind": kind,
             "title": title,

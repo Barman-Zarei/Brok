@@ -12,13 +12,20 @@ def test_workspace_dir_is_created(tmp_path, monkeypatch):
     assert mobile.workspace_dir().is_dir()
 
 
-def test_mobile_app_starts_and_quits_headless(tmp_path, monkeypatch):
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
-    monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("APPDATA", str(tmp_path))
-    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
-    assert mobile.main(["brok"], auto_quit_ms=300) == 0
-    assert os.environ["BROK_PROFILE"]  # the low-end profile is the mobile default
+def test_mobile_app_starts_and_quits_headless(tmp_path):
+    """Runs in its own process: mobile.main() owns the QApplication, and the test session may already have one."""
+    env = dict(
+    """Runs in its own process: mobile.main() owns the QApplication; the test session may already have one."""
+    )
+    code = (
+        "import os\n"
+        "from brok import mobile\n"
+        "rc = mobile.main(['brok'], auto_quit_ms=300)\n"
+        "assert os.environ['BROK_PROFILE']  # the low-end profile is the mobile default\n"
+        "raise SystemExit(rc)\n"
+    )
+    done = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
 
 
 def test_config_dir_overrides(tmp_path, monkeypatch):

@@ -25,3 +25,6 @@
 
 Limits you should know: command classification is pattern-based (it can be fooled by obfuscation, which is why
 anything unlisted asks first); there is no OS-level sandbox/container yet.
+
+
+See also [approvals.md](approvals.md) for the risk classes, the audit log, saved grants and how approval bypass is prevented.

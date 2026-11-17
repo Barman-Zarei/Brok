@@ -289,6 +289,7 @@ class VideoTalkSession:
         if self._stop.is_set() or not res.answer:
             return res
         self._history += [Message("user", res.heard), Message("assistant", res.answer)]
+        del self._history[: -2 * HISTORY_LIMIT]  # memory stays bounded in long sessions
 
         if self.tts is not None and self.tts.available():
             self._set(state=SPEAKING)
@@ -313,6 +314,7 @@ class VideoTalkSession:
                     self._stop.wait(0.2)
                     continue
                 result = self.run_turn()
+                self._stop.wait(0.05)  # a turn is never faster than this: no busy loop, bounded event rate
                 if self.on_turn and (result.heard or result.error):
                     try:
                         self.on_turn(result)

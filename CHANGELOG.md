@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+### Added
+- Twelve languages (added id, ja, fr, es, pt, it, tr; `id` was advertised but missing), language registry, RTL/LTR, switching without restart, AI replies and speech follow the language.
+- Project intelligence: execution tracking, test verification, bounded failure recovery, honest reports (`brok/agent/workflow.py`).
+- Approval hardening: audit log, MEDIUM-only saved permissions, no approval bypass.
+- Per-project memory with history and correction.
+- Breezeblue AI provider adapter (service unverified) and Video Talk (hardware untested).
+- Windows: Project Intelligence, Breezeblue AI, Video Talk.
+
+### Fixed
+- `brok.spec` crashed when `brok` was not pip-installed; the PyInstaller entry crashed with "attempted relative import"; `requirements.txt` was not installable on Python 3.8/3.9; `docker compose` required a `.env` file.
+
 - **Docs**: README rewritten (overview, feature table, quick start, security model, architecture diagram, branch table,
   platform support, development, status) and `docs/README_FA.md` rewritten to match; `docs/security.md` lists the new protections.
 

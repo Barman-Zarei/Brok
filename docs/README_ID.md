@@ -23,3 +23,11 @@ brok-agent --project . ask "..."
 Detail: docs/configuration.md · docs/security.md · docs/coding-agent.md
 
 > Status jujur: inti aplikasi diuji otomatis (Python 3.8 dan 3.12, Linux, tanpa layar). Belum diverifikasi penulis: panggilan nyata ke Claude/OpenAI/GitHub dengan kunci asli, build Windows/macOS, pengenalan suara dari mikrofon.
+
+### Yang baru
+- **12 bahasa**: fa, en, zh, ru, id, ko, ja, fr, es, pt, it, tr, tata letak RTL/LTR, ganti bahasa tanpa memulai ulang.
+- **Kecerdasan proyek**: periksa proyek → ingat memori proyek → ubah → **jalankan tes proyek** → pemulihan kegagalan terbatas → laporan jujur. Tidak pernah mengklaim berhasil tanpa kode keluar.
+- **Persetujuan & audit**: tingkat risiko rendah/sedang/tinggi, pratinjau perintah dan diff; hanya risiko sedang yang bisa "diingat"; ada log audit.
+- **Memori proyek**: terpisah per proyek, dengan alasan, riwayat, dan koreksi; rahasia dan kata sandi ditolak.
+- **Breezeblue AI**: adaptor penyedia (layanan nyata belum diverifikasi); **Video Talk**: percakapan kamera + mikrofon, semuanya mati secara default (perangkat keras belum diuji).
+Detail di [docs/](.): languages, project-intelligence, approvals, project-memory, breezeblue, video-talk, COMPATIBILITY.

@@ -23,3 +23,11 @@ brok-agent --project . ask "..."
 详情：docs/configuration.md · docs/security.md · docs/coding-agent.md
 
 > 实际状态：核心功能有自动化测试（Python 3.8 与 3.12，Linux，无显示环境）。作者尚未验证：使用真实密钥调用 Claude/OpenAI/GitHub、Windows/macOS 构建、麦克风语音识别。
+
+### 新功能
+- **12 种语言**：fa、en、zh、ru、id、ko、ja、fr、es、pt、it、tr，支持从右到左/从左到右布局，切换语言无需重启。
+- **项目智能**：检查项目 → 回忆项目记忆 → 修改 → **运行项目测试** → 有限次数的失败恢复 → 如实报告。没有退出码就不会声称成功。
+- **审批与审计**：低/中/高风险分级，显示确切命令与差异预览；只有中等风险可“记住”；包含审计日志。
+- **项目记忆**：按项目隔离，记录决定的原因、历史，可更正；拒绝保存密钥与密码。
+- **Breezeblue AI**：提供方适配器（真实服务尚未验证）；**Video Talk**：摄像头 + 麦克风对话，默认全部关闭（硬件尚未实测）。
+详情见 [docs/](.)：languages、project-intelligence、approvals、project-memory、breezeblue、video-talk、COMPATIBILITY。

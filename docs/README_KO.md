@@ -23,3 +23,11 @@ brok-agent --project . ask "..."
 자세한 내용: docs/configuration.md · docs/security.md · docs/coding-agent.md
 
 > 현재 상태: 핵심 기능은 자동 테스트(Python 3.8, 3.12, Linux, 디스플레이 없음)로 검증되었습니다. 작성자가 아직 확인하지 못한 것: 실제 키로 Claude/OpenAI/GitHub 호출, Windows/macOS 빌드, 마이크 음성 인식.
+
+### 새로운 기능
+- **12개 언어**: fa, en, zh, ru, id, ko, ja, fr, es, pt, it, tr — RTL/LTR 레이아웃, 재시작 없이 언어 전환.
+- **프로젝트 인텔리전스**: 프로젝트 점검 → 프로젝트 메모리 회상 → 수정 → **프로젝트 테스트 실행** → 제한된 실패 복구 → 정직한 보고. 종료 코드 없이는 성공을 주장하지 않습니다.
+- **승인 및 감사**: 낮음/중간/높음 위험 분류, 정확한 명령과 diff 미리보기, 중간 위험만 "기억" 가능, 감사 로그 제공.
+- **프로젝트 메모리**: 프로젝트별 분리, 이유·이력·정정 지원, 비밀번호와 키는 저장 거부.
+- **Breezeblue AI**: 제공자 어댑터(실제 서비스는 미검증), **Video Talk**: 카메라 + 마이크 대화, 기본값은 모두 꺼짐(하드웨어 미검증).
+자세한 내용은 [docs/](.) 참조: languages, project-intelligence, approvals, project-memory, breezeblue, video-talk, COMPATIBILITY.

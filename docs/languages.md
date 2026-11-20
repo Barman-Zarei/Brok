@@ -35,7 +35,7 @@ the text they were built with until they are reopened, unless they implement `ch
   identifiers and error messages in English. The debugger and learning assistants follow the same setting.
 * Speech output: Linux `espeak-ng` uses the per-language voice (`zh` → `cmn`); Windows and macOS use the system default
   voice, so a matching system voice must be installed. Speech input passes the ISO code to Whisper / the command STT.
-  Voice quality per language has **not** been verified on real audio hardware.
+  Optional Breeze TTS covers English and Chinese only (other languages use the system voice). Voice quality per language has **not** been verified on real audio hardware.
 
 ## Adding or fixing a translation
 Edit `brok/locale/<code>.json` (keep `{placeholders}`, line breaks and leading/trailing spaces) and run

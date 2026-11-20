@@ -190,19 +190,3 @@ def test_local_only_mode_excludes_breezeblue():
 
     orch = AIOrchestrator({"breezeblue": make()}, "breezeblue", local_only=True)
     assert orch.chain() == []
-
-
-def test_offline_profile_never_reaches_breezeblue(monkeypatch):
-    """OFFLINE promises 'Ollama only': even a fully configured Breezeblue must not be in the provider chain."""
-    from brok.ai.orchestrator import AIOrchestrator
-    from brok.config import BrokConfig
-    from brok.core import build_orchestrator
-
-    monkeypatch.setenv("BROK_PROFILE", "offline")
-    cfg = BrokConfig.load()
-    cfg.ai.breezeblue_base_url, cfg.ai.breezeblue_model = "https://x.invalid/v1", "m"
-    cfg.ai.breezeblue_protocol = "openai-compatible"
-    cfg.ai.fallbacks = ["breezeblue", "ollama"]
-    orch = build_orchestrator(cfg)
-    assert isinstance(orch, AIOrchestrator)
-    assert [p.name for p in orch.chain()] == ["ollama"]

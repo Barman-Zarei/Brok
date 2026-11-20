@@ -230,10 +230,7 @@ def setup_tray(app, window):
         menu.addAction(i18n.tr("Coding Workspace…"), window.open_workspace)
         menu.addAction(i18n.tr("Project Intelligence…"), window.open_project_intelligence)
         menu.addAction(i18n.tr("Video Talk…"), window.open_video_talk)
-        from brok import profile as _profile
-
-        if not _profile.active().local_only:
-            menu.addAction(i18n.tr("Breezeblue AI…"), window.open_breezeblue)
+        menu.addAction(i18n.tr("Breezeblue AI…"), window.open_breezeblue)
         menu.addAction(i18n.tr("Privacy…"), window.open_privacy)
         if visible["calendar"]:
             menu.addAction(i18n.tr("Calendar…"), window.open_calendar_settings)

@@ -952,10 +952,7 @@ class BrokWindow(DialogsMixin, UpdateMixin, GeometryMixin, QtWidgets.QWidget):
         menu.addAction(i18n.tr("Coding Workspace…")).triggered.connect(self.open_workspace)
         menu.addAction(i18n.tr("Project Intelligence…")).triggered.connect(self.open_project_intelligence)
         menu.addAction(i18n.tr("Video Talk…")).triggered.connect(self.open_video_talk)
-        from brok import profile as _profile
-
-        if not _profile.active().local_only:  # OFFLINE promises no cloud AI: Breezeblue is a cloud provider
-            menu.addAction(i18n.tr("Breezeblue AI…")).triggered.connect(self.open_breezeblue)
+        menu.addAction(i18n.tr("Breezeblue AI…")).triggered.connect(self.open_breezeblue)
         menu.addAction(i18n.tr("Privacy…")).triggered.connect(self.open_privacy)
         if visible["calendar"]:
             menu.addAction(i18n.tr("Calendar…")).triggered.connect(self.open_calendar_settings)

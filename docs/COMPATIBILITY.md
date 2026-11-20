@@ -6,7 +6,7 @@ Android, iOS or Windows 7 itself, and no camera/microphone hardware or real Bree
 
 | Branch | Target | Verified on | Languages | Approvals / audit | Project intelligence + memory | Breeze TTS (local) | Video Talk |
 |---|---|---|---|---|---|---|---|
-| `brok-migration` | Py 3.8+ (docs say 3.10+) | 3.12 and 3.8 + PySide6 6.6.3.1; frozen | 12 | yes | yes | yes (needs Linux + CUDA GPU) | full (camera needs Qt Multimedia) |
+| `brok-migration` | Py 3.10+ | 3.12; frozen | 12 | yes | yes | yes (needs Linux + CUDA GPU) | full (camera needs Qt Multimedia) |
 | `PYTHON38` | Py 3.8+ | 3.8 + PySide6 6.6.3.1 and 3.12 | 12 | yes | yes | yes (Linux + CUDA GPU) | full |
 | `LEGACY` | Py 3.9, pinned PySide6 6.6.3.1 | 3.9 + 6.6.3.1 and 3.12 | 12 | yes | yes | yes (Linux + CUDA GPU) | full |
 | `WIN7` | Py 3.8–3.10, PySide2 5.15 | 3.8 + PySide2 5.15.2.1; frozen (PyInstaller 5) | 12 | yes | yes | yes (Linux + CUDA GPU) | **audio-only** (no Qt 5 camera backend) |
@@ -23,5 +23,3 @@ Android, iOS or Windows 7 itself, and no camera/microphone hardware or real Bree
 * Breeze TTS: the integration is complete but the real model was never run (no GPU or checkpoint here); the tests use a stand-in repository with the same CLI and module names. English/Chinese only; weights are non-commercial.
 * `QtCameraDevice` and the microphone recorder were never run on real hardware.
 * Project verification maps changed files to tests only for Python projects; other ecosystems run their whole test command.
-* `brok-migration` declares `requires-python >=3.8` while the README says 3.10+; raising the floor needs a lint-target change
-  (16 `UP` findings) and is left as a maintainer decision.

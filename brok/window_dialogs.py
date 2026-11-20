@@ -91,7 +91,7 @@ class DialogsMixin:
             logger.exception("Failed to open Video Talk")
 
     def open_breezeblue(self) -> None:
-        """Breezeblue AI endpoint / model / key settings with an honest connection test."""
+        """Breezeblue AI (Breeze TTS 2): local code folders, voice options and a real synthesis test."""
         try:
             from .breezeblue_ui import open_breezeblue
 

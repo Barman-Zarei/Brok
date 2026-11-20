@@ -9,7 +9,7 @@ All notable changes to this project are documented in this file.
 - Project intelligence: execution tracking, test verification, bounded failure recovery, honest reports (`brok/agent/workflow.py`).
 - Approval hardening: audit log, MEDIUM-only saved permissions, no approval bypass.
 - Per-project memory with history and correction.
-- Breezeblue AI provider adapter (service unverified) and Video Talk (hardware untested).
+- Breezeblue AI = Breeze TTS 2: BreezeBlue's open-source speech code used locally (helper process or `infer.py`), English/Chinese with system-voice fallback; and Video Talk (hardware untested).
 - Windows: Project Intelligence, Breezeblue AI, Video Talk.
 
 ### Fixed

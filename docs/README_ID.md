@@ -29,5 +29,5 @@ Detail: docs/configuration.md · docs/security.md · docs/coding-agent.md
 - **Kecerdasan proyek**: periksa proyek → ingat memori proyek → ubah → **jalankan tes proyek** → pemulihan kegagalan terbatas → laporan jujur. Tidak pernah mengklaim berhasil tanpa kode keluar.
 - **Persetujuan & audit**: tingkat risiko rendah/sedang/tinggi, pratinjau perintah dan diff; hanya risiko sedang yang bisa "diingat"; ada log audit.
 - **Memori proyek**: terpisah per proyek, dengan alasan, riwayat, dan koreksi; rahasia dan kata sandi ditolak.
-- **Breezeblue AI**: adaptor penyedia (layanan nyata belum diverifikasi); **Video Talk**: percakapan kamera + mikrofon, semuanya mati secara default (perangkat keras belum diuji).
+- **Breezeblue AI**: kode TTS Breeze TTS 2 open-source dari BreezeBlue dijalankan secara lokal (tanpa API web; hanya Inggris/Mandarin; perlu Linux + GPU CUDA; model nyata belum diuji); **Video Talk**: percakapan kamera + mikrofon, semuanya mati secara default (perangkat keras belum diuji).
 Detail di [docs/](.): languages, project-intelligence, approvals, project-memory, breezeblue, video-talk, COMPATIBILITY.

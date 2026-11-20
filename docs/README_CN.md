@@ -29,5 +29,5 @@ brok-agent --project . ask "..."
 - **项目智能**：检查项目 → 回忆项目记忆 → 修改 → **运行项目测试** → 有限次数的失败恢复 → 如实报告。没有退出码就不会声称成功。
 - **审批与审计**：低/中/高风险分级，显示确切命令与差异预览；只有中等风险可“记住”；包含审计日志。
 - **项目记忆**：按项目隔离，记录决定的原因、历史，可更正；拒绝保存密钥与密码。
-- **Breezeblue AI**：提供方适配器（真实服务尚未验证）；**Video Talk**：摄像头 + 麦克风对话，默认全部关闭（硬件尚未实测）。
+- **Breezeblue AI**：本地使用 BreezeBlue 开源的 Breeze TTS 2 语音代码（无需网络 API，仅英语/中文，需要 Linux + CUDA GPU；真实模型尚未实测）；**Video Talk**：摄像头 + 麦克风对话，默认全部关闭（硬件尚未实测）。
 详情见 [docs/](.)：languages、project-intelligence、approvals、project-memory、breezeblue、video-talk、COMPATIBILITY。

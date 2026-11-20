@@ -29,5 +29,5 @@ brok-agent --project . ask "..."
 - **프로젝트 인텔리전스**: 프로젝트 점검 → 프로젝트 메모리 회상 → 수정 → **프로젝트 테스트 실행** → 제한된 실패 복구 → 정직한 보고. 종료 코드 없이는 성공을 주장하지 않습니다.
 - **승인 및 감사**: 낮음/중간/높음 위험 분류, 정확한 명령과 diff 미리보기, 중간 위험만 "기억" 가능, 감사 로그 제공.
 - **프로젝트 메모리**: 프로젝트별 분리, 이유·이력·정정 지원, 비밀번호와 키는 저장 거부.
-- **Breezeblue AI**: 제공자 어댑터(실제 서비스는 미검증), **Video Talk**: 카메라 + 마이크 대화, 기본값은 모두 꺼짐(하드웨어 미검증).
+- **Breezeblue AI**: BreezeBlue의 오픈소스 Breeze TTS 2 코드를 로컬에서 사용(웹 API 없음, 영어/중국어만, Linux + CUDA GPU 필요, 실제 모델은 미검증), **Video Talk**: 카메라 + 마이크 대화, 기본값은 모두 꺼짐(하드웨어 미검증).
 자세한 내용은 [docs/](.) 참조: languages, project-intelligence, approvals, project-memory, breezeblue, video-talk, COMPATIBILITY.

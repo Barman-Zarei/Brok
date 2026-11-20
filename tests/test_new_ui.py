@@ -1,17 +1,17 @@
 """Headless tests of the three new windows (Project Intelligence, Breezeblue, Video Talk): real widgets, real
 module calls underneath; only hardware/network are doubles."""
 
+import sys
 import time
 
 import pytest
+from fake_breeze_repo import make_repo
 from PySide6 import QtCore
-from test_breezeblue import GOOD, FakeTransport
 from test_videotalk import FakeCamera, FakeMic, FakeOrch, FakeSTT, FakeTTS, consent
 
 from brok import i18n, pi_ui
 from brok.agent.audit import AuditLog
 from brok.agent.permissions import GrantStore
-from brok.ai.providers.breezeblue import BreezeblueProvider
 from brok.breezeblue_ui import BreezeblueDialog
 from brok.config import BrokConfig
 from brok.video_talk_ui import VideoTalkWindow
@@ -105,51 +105,87 @@ def test_approvals_tab_shows_audit_and_revokes_grants(qapp, isolated):
     dlg.close()
 
 
-# ------------------------------------------------------------------ Breezeblue
+# ------------------------------------------------------------------ Breezeblue (Breeze TTS)
 
 
-def test_breezeblue_dialog_reports_not_configured_honestly(qapp, monkeypatch):
-    monkeypatch.delenv("BREEZEBLUE_API_KEY", raising=False)
-    monkeypatch.setattr("brok.breezeblue_ui.secret_store.get_secret", lambda n: "")
+@pytest.fixture
+def breeze(tmp_path, monkeypatch):
+    from brok.voice import breeze_tts
+
+    repo = make_repo(tmp_path)
+    state = tmp_path / "state"
+    state.mkdir()
+    monkeypatch.setenv("FAKE_STATE", str(state))
+    monkeypatch.setattr(breeze_tts.platform, "system", lambda: "Linux")
+    real = breeze_tts.shutil.which
+    monkeypatch.setattr(breeze_tts.shutil, "which", lambda n: "/usr/bin/nvidia-smi" if n == "nvidia-smi" else real(n))
+    return repo, tmp_path / "checkpoint"
+
+
+def test_breezeblue_dialog_lists_what_is_missing(qapp):
     dlg = BreezeblueDialog(cfg=BrokConfig())
-    assert "Not configured" in dlg.status.text() and "missing" in dlg.status.text()
+    assert dlg.status.text().startswith("Needs:") and "repository" in dlg.status.text()
+    assert dlg.use.isChecked() is False  # nothing is switched on by default
     dlg.close()
 
 
-def test_breezeblue_test_button_runs_a_connection_test(qapp, monkeypatch):
+def test_breezeblue_dialog_reports_ready_once_folders_are_set(qapp, breeze):
+    repo, ckpt = breeze
     dlg = BreezeblueDialog(cfg=BrokConfig())
-    t = FakeTransport([GOOD], models=["m1"])
-    monkeypatch.setattr(
-        dlg,
-        "provider",
-        lambda: BreezeblueProvider("m1", "https://x.invalid/v1", "openai-compatible", lambda: "k", transport=t),
-    )
+    dlg.repo.setText(str(repo))
+    dlg.checkpoint.setText(str(ckpt))
+    dlg.python.setText(sys.executable)
+    assert "Ready" in dlg.status.text()
+    dlg.close()
+
+
+def test_breezeblue_test_button_really_synthesises(qapp, breeze):
+    repo, ckpt = breeze
+    dlg = BreezeblueDialog(cfg=BrokConfig())
+    dlg.repo.setText(str(repo))
+    dlg.checkpoint.setText(str(ckpt))
+    dlg.python.setText(sys.executable)
+    dlg.keep.setChecked(False)
     dlg.test_connection()
-    assert pump(qapp, lambda: dlg._job is None)
-    assert dlg.status.text().startswith("Connected") or "Connected" in dlg.status.text()
+    assert pump(qapp, lambda: dlg._job is None, timeout=30)
+    assert dlg.status.text().startswith("Test passed"), dlg.status.text()
     dlg.close()
 
 
-def test_breezeblue_save_writes_config_without_the_key(qapp, tmp_path, monkeypatch):
+def test_breezeblue_test_failure_shows_the_real_reason(qapp, breeze):
+    repo, ckpt = breeze
+    dlg = BreezeblueDialog(cfg=BrokConfig())
+    dlg.repo.setText(str(repo))
+    dlg.checkpoint.setText(str(ckpt))
+    dlg.python.setText(sys.executable)
+    dlg.keep.setChecked(False)
+    (repo / "infer.py").write_text("import sys\nsys.stderr.write('CUDA out of memory\\n')\nsys.exit(1)\n")
+    dlg.test_connection()
+    assert pump(qapp, lambda: dlg._job is None, timeout=30)
+    assert "Test failed" in dlg.status.text() and "CUDA out of memory" in dlg.status.text()
+    dlg.close()
+
+
+def test_breezeblue_save_writes_voice_config(qapp, breeze):
+    repo, ckpt = breeze
     saved = {}
     cfg = BrokConfig()
-    monkeypatch.setattr(BrokConfig, "save", lambda self, *a, **k: saved.setdefault("cfg", self))
+    cfg.save = lambda *a, **k: saved.setdefault("cfg", cfg)  # type: ignore[method-assign]
     dlg = BreezeblueDialog(cfg=cfg)
-    dlg.base_url.setText("https://api.example.invalid/v1")
-    dlg.model.setText("bb-1")
-    dlg.protocol.setCurrentIndex(1)
-    dlg.key.setText("super-secret-key")
+    dlg.use.setChecked(True)
+    dlg.repo.setText(str(repo))
+    dlg.checkpoint.setText(str(ckpt))
+    dlg.instruction.setText("a calm voice")
+    dlg.keep.setChecked(False)
     dlg.save()
-    a = saved["cfg"].ai
-    assert (a.breezeblue_base_url, a.breezeblue_model, a.breezeblue_protocol) == (
-        "https://api.example.invalid/v1",
-        "bb-1",
-        "openai-compatible",
+    v = saved["cfg"].voice
+    assert (v.tts, v.breeze_repo, v.breeze_checkpoint, v.breeze_instruction, v.breeze_keep_loaded) == (
+        "breeze",
+        str(repo),
+        str(ckpt),
+        "a calm voice",
+        False,
     )
-    import json
-    from dataclasses import asdict
-
-    assert "super-secret-key" not in json.dumps(asdict(saved["cfg"]))  # keys never go into config files
     dlg.close()
 
 

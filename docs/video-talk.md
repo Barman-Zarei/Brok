@@ -20,7 +20,7 @@ Indicators show camera/microphone/state; **Mute**, **Camera** and **Stop** work 
 * Microphone: `pip install "brok[voice]"` (sounddevice + a speech recognition backend).
 * Camera: Qt 6 Multimedia (`QtCameraDevice`). **LITE** (`pyside6-essentials`) does not include Qt Multimedia (it is in
   `PySide6-Addons`) and **WIN7** (Qt 5/PySide2) has no camera backend, so on those branches Video Talk is audio-only and says so.
-* Spoken replies: system TTS (`espeak-ng` on Linux).
+* Spoken replies: system TTS (`espeak-ng` on Linux), or **Breeze TTS 2** (local code, English/Chinese, CUDA GPU) — see [breezeblue.md](breezeblue.md).
 
 ## Verification status
 Session logic is covered by tests with device/AI doubles (`tests/test_videotalk.py`, `tests/test_new_ui.py`): consent gating,

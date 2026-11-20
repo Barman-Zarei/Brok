@@ -17,9 +17,9 @@ import os
 import re
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable
 
 from .sandbox import BLOCKED, CONFIRM, classify_command, run_command
 

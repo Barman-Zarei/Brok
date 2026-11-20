@@ -3,7 +3,8 @@ from __future__ import annotations
 import itertools
 import json
 import threading
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any
 from urllib.parse import urlparse
 
 from ..messages import INVALID_ARGS_KEY, Message, StreamEvent, ToolCall, ToolSchema, parse_tool_args

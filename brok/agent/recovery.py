@@ -13,8 +13,8 @@ When a check fails the controller decides what happens next and writes down ever
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 from .verify import CheckRun
 

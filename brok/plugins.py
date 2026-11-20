@@ -5,7 +5,8 @@ from __future__ import annotations
 import dataclasses
 import logging
 from abc import ABC, abstractmethod
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from .agent.tools import Confirm, Risk, ToolRegistry, ToolSpec
 

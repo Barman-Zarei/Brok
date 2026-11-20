@@ -12,6 +12,9 @@ All notable changes to this project are documented in this file.
 - Breezeblue AI = Breeze TTS 2: BreezeBlue's open-source speech code used locally (helper process or `infer.py`), English/Chinese with system-voice fallback; and Video Talk (hardware untested).
 - Windows: Project Intelligence, Breezeblue AI, Video Talk.
 
+### Changed
+- `brok-migration` now requires Python 3.10+ (pyproject, lint target, CI matrix); the compatibility branches keep their own floors.
+
 ### Fixed
 - `brok.spec` crashed when `brok` was not pip-installed; the PyInstaller entry crashed with "attempted relative import"; `requirements.txt` was not installable on Python 3.8/3.9; `docker compose` required a `.env` file.
 

@@ -4,7 +4,8 @@ import itertools
 import json
 import os
 import threading
-from typing import Any, Callable, Iterator
+from collections.abc import Callable, Iterator
+from typing import Any
 
 from ..messages import Message, StreamEvent, ToolCall, ToolSchema, parse_tool_args
 from ..transport import ProviderError, Transport

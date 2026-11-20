@@ -7,8 +7,9 @@ import enum
 import inspect
 import logging
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 from ..ai.messages import INVALID_ARGS_KEY, ToolSchema
 

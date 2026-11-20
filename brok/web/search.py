@@ -9,9 +9,10 @@ import socket
 import urllib.error
 import urllib.request
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass
 from html.parser import HTMLParser
-from typing import Any, Callable
+from typing import Any
 from urllib.parse import quote, urlparse
 
 from ..agent.tools import Confirm, Risk, ToolError, ToolRegistry, ToolSpec

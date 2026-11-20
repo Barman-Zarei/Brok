@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import threading
-from typing import Callable, Iterator
+from collections.abc import Callable, Iterator
 
 from .messages import Message, StreamEvent, ToolSchema
 from .personality import MODES, Personality

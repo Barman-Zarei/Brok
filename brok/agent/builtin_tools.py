@@ -6,7 +6,8 @@ import os
 import re
 import subprocess
 import time
-from typing import Any, Callable, Iterator
+from collections.abc import Callable, Iterator
+from typing import Any
 
 from .diff import unified_diff
 from .index import ProjectIndex

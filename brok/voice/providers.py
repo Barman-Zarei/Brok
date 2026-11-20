@@ -7,7 +7,8 @@ import platform
 import shutil
 import subprocess
 from abc import ABC, abstractmethod
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from ..languages import stt_code, tts_voice
 

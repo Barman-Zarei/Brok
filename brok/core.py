@@ -9,7 +9,7 @@ from .agent.builtin_tools import build_registry
 from .agent.tools import PermissionPolicy, ToolRegistry
 from .ai.orchestrator import AIOrchestrator
 from .ai.personality import Personality
-from .ai.providers import BreezeblueProvider, ClaudeProvider, OllamaProvider, OpenAIProvider
+from .ai.providers import ClaudeProvider, OllamaProvider, OpenAIProvider
 from .config import BrokConfig
 from .github_agent import GitHubClient, register_github_tools
 from .privacy import PrivacyTracker
@@ -24,13 +24,6 @@ def build_orchestrator(cfg: BrokConfig, tracker: PrivacyTracker | None = None) -
         "ollama": OllamaProvider(a.ollama_model, a.ollama_host),
         "openai": OpenAIProvider(
             a.openai_model, a.openai_base_url, key_resolver=lambda: secret_store.get_secret("openai_api_key")
-        ),
-        "breezeblue": BreezeblueProvider(
-            a.breezeblue_model,
-            a.breezeblue_base_url,
-            a.breezeblue_protocol,
-            key_resolver=lambda: secret_store.get_secret("breezeblue_api_key"),
-            retries=a.breezeblue_retries,
         ),
     }
     return AIOrchestrator(

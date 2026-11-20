@@ -188,7 +188,8 @@ class VideoTalkWindow(QtWidgets.QDialog):
 
 
 def build_session(cfg: BrokConfig | None = None) -> VideoTalkSession:
-    from .voice.providers import SystemTTS, build_stt
+    from .voice.breeze_tts import build_tts
+    from .voice.providers import build_stt
 
     cfg = cfg or BrokConfig.load()
     return VideoTalkSession(
@@ -196,7 +197,7 @@ def build_session(cfg: BrokConfig | None = None) -> VideoTalkSession:
         QtCameraDevice(),
         MicrophoneRecorder(),
         build_stt(cfg.voice.stt),
-        SystemTTS(),
+        build_tts(cfg.voice),
         build_orchestrator(cfg),
         cfg.voice.language or cfg.ui.language,
     )

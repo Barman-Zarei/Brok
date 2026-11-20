@@ -69,7 +69,7 @@ around three ideas:
 | **Approvals & audit** | LOW / MEDIUM / HIGH classification, exact command and diff previews, MEDIUM-only "remember", audit log, no approval bypass. → [docs/approvals.md](docs/approvals.md) |
 | **Project memory** | Per-project decisions, constraints and failed approaches with reasons, history and correction; secrets refused. → [docs/project-memory.md](docs/project-memory.md) |
 | **12 languages** | fa, en, zh, ru, id, ko, ja, fr, es, pt, it, tr — RTL/LTR layout, switch without restart, AI replies and voice follow the language. → [docs/languages.md](docs/languages.md) |
-| **Breezeblue AI** | Provider adapter with honest connection status. Real service **unverified** (no public API spec was available). → [docs/breezeblue.md](docs/breezeblue.md) |
+| **Breezeblue AI (Breeze TTS 2)** | BreezeBlue's own open-source text-to-speech code, run **locally** (no web API) as Brok's voice; English/Chinese, system-voice fallback. Needs Linux + CUDA GPU. Real model **not run in CI**. → [docs/breezeblue.md](docs/breezeblue.md) |
 | **Video Talk** | Camera + microphone conversation, everything off until you allow it. Turn-based, not continuous video understanding. Hardware untested in CI. → [docs/video-talk.md](docs/video-talk.md) |
 | **Terminal agent** | `brok-agent ask · code · fix · debug · learn · health · doctor · privacy · memory` |
 | **Memory & privacy** | View / edit / delete / clear what Brok remembers; a privacy report of what is stored and sent; keys only from environment variables or the OS keyring. |

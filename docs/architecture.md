@@ -37,7 +37,8 @@ vendor. The agent features (tools, diff approval, memory) live in the **coding w
 | `agent/recovery.py` | bounded, repeat-aware failure recovery |
 | `agent/audit.py`, `agent/permissions.py` | audit log and MEDIUM-only saved grants (used by `ToolRegistry.execute`) |
 | `agent/project_memory.py` | per-project structured memory |
-| `ai/providers/breezeblue.py`, `ai/retry.py` | Breezeblue adapter, shared retry policy |
+| `voice/breeze_tts.py` | Breeze TTS 2 (BreezeBlue's local code): helper process / `infer.py`, system-voice fallback |
+| `ai/retry.py` | shared bounded, cancel-aware retry helper |
 | `videotalk/` | consent, device interfaces, session state machine |
 | `languages.py` | the 12-language table (RTL, TTS/STT codes, prompt wording) |
 | `pi_ui.py`, `breezeblue_ui.py`, `video_talk_ui.py` | the three new windows |

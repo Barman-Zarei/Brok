@@ -22,11 +22,6 @@ class AIConfig:
     ollama_model: str = "llama3.1"
     openai_model: str = "gpt-4o-mini"
     openai_base_url: str = "https://api.openai.com/v1"
-    # Breezeblue AI: no endpoint/protocol is assumed. Both stay empty until the user sets them from the provider docs.
-    breezeblue_base_url: str = ""
-    breezeblue_model: str = ""
-    breezeblue_protocol: str = ""  # "" (not configured) or "openai-compatible"
-    breezeblue_retries: int = 2
 
 
 @dataclass
@@ -35,6 +30,16 @@ class VoiceConfig:
     tts: str = "system"
     stt: str = "none"
     language: str = "fa"
+    # Breeze TTS (BreezeBlue) - local code, see docs/breezeblue.md. tts = "breeze" turns it on.
+    breeze_repo: str = ""  # the cloned github.com/breezeblue-ai/breeze-tts folder
+    breeze_checkpoint: str = ""  # the downloaded Breeze TTS 2 checkpoint folder
+    breeze_python: str = ""  # python of the environment where breeze-tts requirements are installed
+    breeze_ref_audio: str = ""
+    breeze_ref_text: str = ""
+    breeze_instruction: str = ""
+    breeze_cfg_scale: float = 1.0
+    breeze_keep_loaded: bool = True
+    breeze_fast_all: bool = False
 
 
 @dataclass
